@@ -279,6 +279,13 @@ Broadcast.broadcasted(::typeof(+), A::WeightedArray, B::WeightedArray) = A + B
 Base.:-(A::WeightedArray, B::WeightedArray) = WeightedArray(A.value .- B.value, inv.(inv.(A.precision) .+ inv.(B.precision)))
 Broadcast.broadcasted(::typeof(-), A::WeightedArray, B::WeightedArray) = A - B
 
+# same result as reducing with `+`, but sums variances: one division per element instead of three
+function Base.sum(A::WeightedArray; dims = :)
+    v = sum(get_value(A); dims)
+    p = inv.(sum(inv, get_precision(A); dims, init = zero(eltype(get_precision(A)))))
+    return dims isa Colon ? WeightedValue(v, p) : _WeightedArray(v, p)
+end
+
 Base.:+((; value, precision)::WeightedArray, B::Union{T, AbstractArray{T}}) where {T <: Real} = WeightedArray(value .+ B, precision)
 Broadcast.broadcasted(::typeof(+), A::WeightedArray, B::Union{T, AbstractArray{T}}) where {T <: Real} = A + B
 Base.:+(A::Union{T, AbstractArray{T}}, B::WeightedArray) where {T <: Real} = B + A

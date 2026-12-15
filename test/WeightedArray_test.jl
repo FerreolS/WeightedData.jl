@@ -254,3 +254,13 @@ end
     s = sprint(io -> show(IOContext(io, :error_digits => 1), w))
     @test s == "1.0 ± 0.3"
 end
+
+@testset "sum" begin
+    W = WeightedArray([1.0 2.0; 3.0 4.0], [1.0 0.0; 4.0 2.0])
+    ref(x) = reduce(+, collect(x))  # pairwise `+` on WeightedValue
+    same(a, b) = get_value(a) ≈ get_value(b) && get_precision(a) ≈ get_precision(b)
+    @test same(sum(W), ref(W))
+    @test same(sum(W; dims = 1), [ref(W[:, 1]) ref(W[:, 2])])
+    @test same(sum(W; dims = 2), reshape([ref(W[1, :]), ref(W[2, :])], 2, 1))
+    @test sum(WeightedArray(Float64[], Float64[])) == zero(WeightedValue{Float64})
+end
