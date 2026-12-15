@@ -19,23 +19,15 @@ Element-wise precision-weighted mean of weighted arrays with matching shape.
 """
 function mean(A::AbstractArray{S1, N}, B::AbstractArray{S2, N}, C...; dims = :) where {S1 <: WeightedValue, S2 <: WeightedValue, N}
     all(c -> isa(c, AbstractArray) && eltype(c) <: WeightedValue && ndims(c) == N, C) || throw(ArgumentError("mean: all arrays must contain WeightedValue and have matching dimensionality"))
+    arrs = (A, B, C...)
+    allequal(map(size, arrs)) || throw(DimensionMismatch("mean: all arrays must have the same size"))
     if dims isa Colon  # element-wise: avoid materialising the stacked `cat`
-        arrs = (A, B, C...)
-        allequal(map(size, arrs)) || throw(DimensionMismatch("mean: all arrays must have the same size"))
         p = .+(get_precision.(arrs)...)
         return WeightedArray(.+(map(a -> get_value(a) .* get_precision(a), arrs)...) ./ p, p)  # p == 0 -> NaN -> sanitised to (0, 0)
     end
-    stacked = cat(A, B, C...; dims = N + 1)
-
-    if dims isa Int
-        redims = (dims, N + 1)
-    elseif dims isa Tuple{Vararg{Int}}
-        redims = Tuple(unique((dims..., N + 1)))
-    else
-        throw(ArgumentError("mean: dims must be :, an Int, or a tuple of Int"))
-    end
-
-    return dropdims(mean(stacked; dims = redims), dims = redims)
+    dims isa Union{Int, Tuple{Vararg{Int}}} || throw(ArgumentError("mean: dims must be :, an Int, or a tuple of Int"))
+    # weighted mean of the per-array means is exact: each carries its precision sum as weight
+    return dropdims(mean(map(a -> mean(a; dims), arrs)...); dims)
 end
 
 """

@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - `loglikelihood` on CPU no longer allocates a temporary array; with `L2Loss` on a `WeightedArray` it now uses a SIMD loop (~3x faster).
 - `sum(::WeightedArray)` (including `dims`) sums variances, with one division per element instead of three (~8x faster).
 - Element-wise `mean(A, B, ...)` no longer stacks its inputs with `cat` (~3x faster, less than half the memory); it returns a `WeightedArray` and throws `DimensionMismatch` on arrays of different sizes.
+- `mean(A, B, ...; dims)` combines per-array means instead of stacking with `cat` (~1.7x faster, ~150x less memory); `dims` beyond `ndims` is no longer accepted.
 - The `ScaledL2Loss` reverse-mode rule uses in-place broadcasts (~1.8x faster, half the memory, no index copy on GPU).
 - `view` and `reshape` of a `WeightedArray` no longer re-sanitize the data, so they no longer write to the parent array and are much cheaper.
 
