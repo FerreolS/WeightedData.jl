@@ -63,24 +63,19 @@ function ChainRulesCore.rrule(::typeof(loglikelihood), (; dims, nonnegative)::Sc
     p = get_precision(weighteddata)
 
 
+    # in-place broadcasts: GPU-safe and no temporaries beyond a and b
     a = similar(d)
     b = similar(d)
-
-    idx = oncpu(model) ?  eachindex(model) : adapt(parameterless(typeof(model)),collect(eachindex(model))) 
-    map(idx) do i
-        b[i] = model[i] .* p[i] .* d[i]
-        a[i] = model[i] .* p[i] .* model[i]
-    end
+    a .= model .* p .* model
+    b .= model .* p .* d
 
     α = sum(b, dims = dims) ./ sum(a, dims = dims)
 
     map!( αi -> (((nonnegative && αi < 0) || !isfinite(αi)) ? zero(T) : αi) ,α, α)
-    am  = α .* model
-    l = mapreduce(+, idx; init = zero(T)) do i
-        r = am[i] - d[i]
-        a[i] = p[i] * r
-        return r .* a[i]
-    end 
+    b .= α .* model .- d  # residual
+    a .= p .* b           # weighted residual, kept for the pullback
+    b .*= a
+    l = sum(b)
 
     loglikelihood_pullback(Δy) = (NoTangent(), NoTangent(), ZeroTangent(), α .* a .* Δy)
     return l / 2, loglikelihood_pullback
