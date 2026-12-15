@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
 ### Changed
 
 - `loglikelihood` on CPU no longer allocates a temporary array; with `L2Loss` on a `WeightedArray` it now uses a SIMD loop (~3x faster).
