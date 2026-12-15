@@ -221,23 +221,11 @@ function filterbaddata(
         pre::AbstractArray{T, N}
     ) where {N, T <: Real}
 
-    if length(val) == 0
-        return val, pre
-    end
-    #=   if VERSION < v"1.11"
-        vals = T.(val)
-        prec = T.(pre)
-        valid = isfinite.(vals) .& isfinite.(prec)
-        z = zero(T)
-        vals = ifelse.(valid, vals, z)
-        prec = ifelse.(valid, prec, z)
-        return vals, prec
-    else =#
-    pre = map!((v, p) -> !isfinite(v) || !isfinite(p) ? zero(T) : p, pre, val, pre)
-    val = map!((v, p) -> !isfinite(v) || !isfinite(p) ? zero(T) : v, val, val, pre)
-    return val, pre
-    #   end
-
+    # clean inputs are wrapped as-is; otherwise copy, so the caller's arrays are never modified
+    all(isfinite, val) && all(isfinite, pre) && return val, pre
+    prec = map((v, p) -> isfinite(v) && isfinite(p) ? p : zero(T), val, pre)
+    vals = map(v -> isfinite(v) ? v : zero(T), val)  # a non-finite precision keeps the value
+    return vals, prec
 end
 
 """

@@ -265,3 +265,13 @@ end
     @test same(sum(W; dims = 2), reshape([ref(W[1, :]), ref(W[2, :])], 2, 1))
     @test sum(WeightedArray(Float64[], Float64[])) == zero(WeightedValue{Float64})
 end
+
+@testset "constructor does not modify its inputs" begin
+    v = [1.0, NaN, 3.0]
+    p = [1.0, 2.0, Inf]
+    W = WeightedArray(v, p)
+    @test isequal(v, [1.0, NaN, 3.0]) && isequal(p, [1.0, 2.0, Inf])
+    @test get_value(W) == [1.0, 0.0, 3.0] && get_precision(W) == [1.0, 0.0, 0.0]
+    clean = [1.0, 2.0]
+    @test get_value(WeightedArray(clean, [1.0, 1.0])) === clean  # no copy when nothing to clean
+end

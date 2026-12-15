@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `WeightedArray(values, precision)` (and `filterbaddata`) no longer overwrite non-finite entries in the caller's arrays; clean inputs are still wrapped without copying, otherwise sanitized copies are made.
 - `ScaledL2Loss` no longer truncates a model with a wider element type (e.g. `Float64` or `ForwardDiff.Dual` on `Float32` data).
 
 ## [0.3.7] - 2026-11-18
