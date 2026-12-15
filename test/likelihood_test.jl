@@ -28,6 +28,14 @@
 
     g(x) = loglikelihood(C, x, loss = ScaledL2Loss())
     @test Zygote.withgradient(g, D) == (val = 0.0, grad = ([0.0 0.0; 0.0 0.0],))
+
+    # model wider than data: no truncation to the data's element type
+    data32 = WeightedValue(Float32[1 2; 3 5], Float32[1 2; 1 1])
+    model64 = [1.0 2.1; 2.9 5.0000001]
+    data64 = WeightedValue(Float64[1 2; 3 5], Float64[1 2; 1 1])
+    @test loglikelihood(data32, model64; loss = ScaledL2Loss()) == loglikelihood(data64, model64; loss = ScaledL2Loss())
+    h(x) = loglikelihood(data32, x; loss = ScaledL2Loss(dims = 2))
+    @test ForwardDiff.gradient(h, model64) ≈ Zygote.gradient(x -> loglikelihood(data64, x; loss = ScaledL2Loss(dims = 2)), model64)[1]
     @test WeightedData.get_weights(C, D) == ones(2, 2)
 
     @test WeightedData.get_weights(A[1], B[1]) == get_precision(A[1])

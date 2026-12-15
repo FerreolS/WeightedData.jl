@@ -119,8 +119,8 @@ function loglikelihood((; dims, nonnegative)::ScaledL2Loss, weighteddata::Abstra
     p = get_precision(weighteddata)
 
 
-    a = similar(data)
-    b = similar(data)
+    a = similar(data, promote_type(T1, T2))  # not similar(data): the model may be wider (Float64, ForwardDiff.Dual)
+    b = similar(a)
     @inbounds @simd for i in eachindex(data, model)
         b[i] = model[i] .* p[i] .* data[i]
         a[i] = model[i] .* p[i] .* model[i]
