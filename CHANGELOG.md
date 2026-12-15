@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- `loglikelihood` on CPU no longer allocates a temporary array; with `L2Loss` on a `WeightedArray` it now uses a SIMD loop (~3x faster).
+- `sum(::WeightedArray)` (including `dims`) sums variances, with one division per element instead of three (~8x faster).
+- `view` and `reshape` of a `WeightedArray` no longer re-sanitize the data, so they no longer write to the parent array and are much cheaper.
+
+### Fixed
+
+- `ScaledL2Loss` no longer truncates a model with a wider element type (e.g. `Float64` or `ForwardDiff.Dual` on `Float32` data).
+
 ## [0.3.7] - 2026-11-18
 
 ### Added
