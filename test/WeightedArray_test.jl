@@ -55,6 +55,7 @@
     C = WeightedArray([1.0, 2.0, 3.0], [1, 1, 0.5])
     @test @inferred(mean(C)) == WeightedValue{Float64}(1.8, 2.5)
     @test @inferred(mean(C, C)) == WeightedArray([1.0, 2.0, 3.0], [2, 2, 1])
+    @test_throws DimensionMismatch mean(WeightedArray(ones(1, 3)), WeightedArray(ones(2, 3)))
     @test @inferred(var(C)) == [1.0, 1.0, 2.0]
     @test @inferred(std(C)) == [1.0, 1.0, sqrt(2.0)]
 
