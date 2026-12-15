@@ -87,7 +87,19 @@ end
 
 function loglikelihood(loss, data::AbstractArray{WeightedValue{T1}, N}, model::AbstractArray{T2, N}) where {T1, T2, N}
     size(data) == size(model) || throw(DimensionMismatch("loglikelihood: size(data) != size(model)"))
-    return mapreduce(loss, +, data, model)
+    oncpu(model) || return mapreduce(loss, +, data, model)  # GPU: no scalar indexing
+    # branch, not a method: a (::L2Loss, ::WeightedArray) method would be ambiguous with the GPU ext
+    loss isa L2Loss && data isa WeightedArray && return _l2loglikelihood(get_value(data), get_precision(data), model)
+    return sum(loss(d, m) for (d, m) in zip(data, model))  # mapreduce over 2 arrays materialises the map
+end
+
+# reads value/precision arrays directly: getindex on a WeightedArray runs the WeightedValue checks, which block SIMD
+function _l2loglikelihood(v, p, m)
+    s = zero(promote_type(eltype(v), eltype(m)))
+    @inbounds @simd for i in eachindex(v, p, m)
+        s += (v[i] - m[i])^2 * p[i]
+    end
+    return s / 2
 end
 
 function get_weights(data::AbstractArray{<:WeightedValue}, model::AbstractArray; loss = L2Loss())

@@ -305,13 +305,13 @@ Broadcast.broadcasted(::typeof(*), A::WeightedArray, B::AbstractArray{<:Real}) =
 Base.:*(::WeightedArray, ::WeightedArray) = throw(ArgumentError("multiplication of WeightedArray objects is not supported"))
 Base.:/(::WeightedArray, ::WeightedArray) = throw(ArgumentError("division of WeightedArray objects is not supported"))
 
-Base.view(A::WeightedArray, I...) = WeightedArray(view(get_value(A), I...), view(get_precision(A), I...))
+Base.view(A::WeightedArray, I...) = _WeightedArray(view(get_value(A), I...), view(get_precision(A), I...))
 
 get_value(x::WeightedArray) = x.args[1]
 get_precision(x::WeightedArray) = x.args[2]
 
-Base.reshape(A::WeightedArray, dims::Union{Colon, Int64}...) = WeightedArray(reshape(get_value(A), dims...), reshape(get_precision(A), dims...))
-Base.reshape(A::WeightedArray, ::Colon) = WeightedArray(reshape(get_value(A), :), reshape(get_precision(A), :))
+Base.reshape(A::WeightedArray, dims::Union{Colon, Int64}...) = _WeightedArray(reshape(get_value(A), dims...), reshape(get_precision(A), dims...))
+Base.reshape(A::WeightedArray, ::Colon) = _WeightedArray(reshape(get_value(A), :), reshape(get_precision(A), :))
 
 Base.propertynames(::WeightedArray) = (:value, :precision)
 function Base.getproperty(A::WeightedArray, s::Symbol)
