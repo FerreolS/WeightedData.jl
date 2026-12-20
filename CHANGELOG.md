@@ -8,6 +8,11 @@ All notable changes to this project are documented in this file.
 
 - `a / x` and `a ./ X` for a number or real array `a` returned `inv(precision) / a^2` as the precision; it is now `precision * x^4 / a^2`.
 - `using WeightedData` no longer exports the deprecated `value`, `precision` and `likelihood`, so `precision(Float64)` works again in user code.
+- `WeightedArray(x, w)` with a scalar `w` accepts any real `w` (e.g. `WeightedArray([1.0], 1)`), throws on a negative or NaN `w`, and stores the precision as an ordinary array, so `filterbaddata!` works on it.
+
+### Removed
+
+- The `StructuredArrays` dependency and the `WeightedArray(x, w::MutableUniformArray)` method.
 
 ## [0.4.0] - 2026-12-15
 

@@ -143,24 +143,9 @@ function WeightedArray(x::AbstractArray{U}) where {U <: Union{Missing, Real}}
     return WeightedArray(x, one(T))
 end
 
-function WeightedArray(x::AbstractArray{U}, w::Real) where {U <: Union{Missing, Real}}
-    T = Base.nonmissingtype(U)
-    return WeightedArray(x, T(w) * ones(T, size(x)))
-end
-
-WeightedArray(x::AbstractArray{<:Real}, w::Real) = WeightedArray(x, MutableUniformArray(w, size(x)))
-
-function WeightedArray(x::AbstractArray{T}, w::MutableUniformArray) where {T <: Real}
-    ifnt = isfinite.(x)
-    if all(ifnt)
-        return _WeightedArray(x, w)
-    end
-
-    w0 = T(first(w))
-    prec = map(good -> good ? w0 : zero(T), ifnt)
-    vals = map((good, xi) -> good ? xi : zero(T), ifnt, x)
-
-    return _WeightedArray(vals, prec)
+function WeightedArray(x::AbstractArray{<:Union{Missing, Real}}, w::Real)
+    w >= 0 || throw(ArgumentError("WeightedArray: precision must be non-negative"))
+    return WeightedArray(x, fill!(similar(x, typeof(w)), w))  # similar: stays on the backend of `x`
 end
 
 """

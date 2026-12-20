@@ -84,6 +84,12 @@ end
     C = WeightedArray([1.0, Inf], 4.0)
     @test get_value(C) == [1.0, 0.0]
     @test get_precision(C) == [4.0, 0.0]
+
+    @test WeightedArray([1.0, 2.0], 1) == WeightedArray([1.0, 2.0], [1.0, 1.0])
+    @test_throws ArgumentError WeightedArray([1.0, 2.0], -1.0)
+    @test_throws ArgumentError WeightedArray([1.0, 2.0], NaN)
+    # a uniform precision is an ordinary array, so it can be masked in place
+    @test get_precision(WeightedData.filterbaddata!(WeightedArray([1.0, 2.0]), [true, false])) == [1.0, 0.0]
 end
 
 @testset "WeightedArray arithmetic operations" begin
