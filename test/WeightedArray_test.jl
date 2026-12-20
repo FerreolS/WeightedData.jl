@@ -91,6 +91,10 @@ end
     @test WeightedArray([1.0, 2.0], 1) == WeightedArray([1.0, 2.0], [1.0, 1.0])
     @test_throws ArgumentError WeightedArray([1.0, 2.0], -1.0)
     @test_throws ArgumentError WeightedArray([1.0, 2.0], NaN)
+    @test_throws ArgumentError WeightedArray([1.0, 2.0], [1.0, -1.0])
+    @test_throws ArgumentError WeightedArray([1.0, NaN], [1.0, -1.0])     # slow (sanitizing) path too
+    @test_throws ArgumentError WeightedArray([1.0, missing], [-1, 1.0f0])  # missing / promoting path too
+    @test get_precision(WeightedArray([1.0, 2.0], [1.0, -Inf])) == [1.0, 0.0]  # non-finite is still sanitized
     # a uniform precision is an ordinary array, so it can be masked in place
     @test get_precision(WeightedData.filterbaddata!(WeightedArray([1.0, 2.0]), [true, false])) == [1.0, 0.0]
 end

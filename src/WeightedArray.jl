@@ -99,6 +99,7 @@ Rules:
     `Int`, `Float32`, `Float64`, or `Union{Missing,<:Real}`), and are promoted to
     a common real type `T`.
 - Missing entries in either input are sanitized to `value=0` and `precision=0`.
+- A finite negative precision throws an `ArgumentError`.
 - Non-finite precision (`NaN`, `Inf`, `-Inf`) is sanitized to `precision=0`.
 - Non-finite values are sanitized to `value=0`.
 - If `values` and `precision` have different element types, or if sanitization is needed
@@ -207,7 +208,8 @@ function filterbaddata(
     ) where {N, T <: Real}
 
     # clean inputs are wrapped as-is; otherwise copy, so the caller's arrays are never modified
-    all(isfinite, val) && all(isfinite, pre) && return val, pre
+    all(isfinite, val) && all(p -> isfinite(p) && p >= 0, pre) && return val, pre
+    any(p -> isfinite(p) && p < 0, pre) && throw(ArgumentError("WeightedArray: precision must be non-negative"))
     prec = map((v, p) -> isfinite(v) && isfinite(p) ? p : zero(T), val, pre)
     vals = map(v -> isfinite(v) ? v : zero(T), val)  # a non-finite precision keeps the value
     return vals, prec
