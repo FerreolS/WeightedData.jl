@@ -149,4 +149,4 @@ function loglikelihood((; dims, nonnegative)::ScaledL2Loss, weighteddata::Abstra
     return sum(res) / 2
 end
 
-@deprecate likelihood(args...; kwargs...) loglikelihood(args...; kwargs...)
+@deprecate likelihood(args...; kwargs...) loglikelihood(args...; kwargs...) false

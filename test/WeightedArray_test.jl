@@ -244,6 +244,13 @@ end
     @test_throws DimensionMismatch WeightedData.filterbaddata(data, Bool[true, false])
 end
 
+@testset "deprecated names are not exported" begin
+    # exporting them would make `precision(Float64)` ambiguous after `using WeightedData`
+    @test !Base.isexported(WeightedData, :precision)
+    @test !Base.isexported(WeightedData, :value)
+    @test !Base.isexported(WeightedData, :likelihood)
+end
+
 @testset "WeightedValue extra coverage" begin
     @test WeightedValue(missing, 1.0) == WeightedValue(0.0, 0.0)
     @test WeightedValue(missing) == WeightedValue(0, 0)

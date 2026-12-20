@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - `a / x` and `a ./ X` for a number or real array `a` returned `inv(precision) / a^2` as the precision; it is now `precision * x^4 / a^2`.
+- `using WeightedData` no longer exports the deprecated `value`, `precision` and `likelihood`, so `precision(Float64)` works again in user code.
 
 ## [0.4.0] - 2026-12-15
 

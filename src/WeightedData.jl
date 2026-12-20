@@ -44,8 +44,9 @@ include("WeightedArray.jl")
 include("utils.jl")
 include("likelihood.jl")
 
-@deprecate value(args...; kwargs...) get_value(args...; kwargs...)
-@deprecate precision(args...; kwargs...) get_precision(args...; kwargs...)
+# `false`: exporting them would shadow `Base.precision` in user code
+@deprecate value(args...; kwargs...) get_value(args...; kwargs...) false
+@deprecate precision(args...; kwargs...) get_precision(args...; kwargs...) false
 
 import Adapt: adapt, adapt_structure
 """
