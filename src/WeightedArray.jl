@@ -290,8 +290,7 @@ Base.view(A::WeightedArray, I...) = _WeightedArray(view(get_value(A), I...), vie
 get_value(x::WeightedArray) = x.args[1]
 get_precision(x::WeightedArray) = x.args[2]
 
-Base.reshape(A::WeightedArray, dims::Union{Colon, Int64}...) = _WeightedArray(reshape(get_value(A), dims...), reshape(get_precision(A), dims...))
-Base.reshape(A::WeightedArray, ::Colon) = _WeightedArray(reshape(get_value(A), :), reshape(get_precision(A), :))
+Base.reshape(A::WeightedArray, dims::Dims) = _WeightedArray(reshape(get_value(A), dims), reshape(get_precision(A), dims))
 
 Base.propertynames(::WeightedArray) = (:value, :precision)
 function Base.getproperty(A::WeightedArray, s::Symbol)

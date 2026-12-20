@@ -15,7 +15,7 @@ mean(A::WeightedValue) = A
 Element-wise precision-weighted mean of weighted arrays with matching shape.
 
 - `mean(A, B, ...)` returns an element-wise weighted mean.
-- `mean(A, B, ...; dims=:)` reduces along `dims` and across the array list.
+- `mean(A, B, ...; dims)` reduces along `dims` and across the array list; reduced dimensions are kept with size 1, as in `mean(A; dims)`.
 """
 function mean(A::AbstractArray{S1, N}, B::AbstractArray{S2, N}, C...; dims = :) where {S1 <: WeightedValue, S2 <: WeightedValue, N}
     all(c -> isa(c, AbstractArray) && eltype(c) <: WeightedValue && ndims(c) == N, C) || throw(ArgumentError("mean: all arrays must contain WeightedValue and have matching dimensionality"))
@@ -27,7 +27,7 @@ function mean(A::AbstractArray{S1, N}, B::AbstractArray{S2, N}, C...; dims = :) 
     end
     dims isa Union{Int, Tuple{Vararg{Int}}} || throw(ArgumentError("mean: dims must be :, an Int, or a tuple of Int"))
     # weighted mean of the per-array means is exact: each carries its precision sum as weight
-    return dropdims(mean(map(a -> mean(a; dims), arrs)...); dims)
+    return mean(map(a -> mean(a; dims), arrs)...)
 end
 
 """

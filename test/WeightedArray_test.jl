@@ -62,7 +62,10 @@
     D = WeightedArray(ones(Float32, 2, 2), ones(Float32, 2, 2))
     E = WeightedArray(ones(Float32, 2, 2), ones(Float32, 2, 2))
     @test @inferred(mean(D; dims = 2)) == WeightedArray(ones(Float32, 2, 1), 2 * ones(2, 1))
-    @test @inferred(mean(D, E; dims = 2)) == WeightedArray(ones(Float32, 2), 4 * ones(Float32, 2))
+    @test @inferred(mean(D, E; dims = 2)) == WeightedArray(ones(Float32, 2, 1), 4 * ones(Float32, 2, 1))
+    @test mean(D, E; dims = 2) isa WeightedArray
+    @test dropdims(mean(D; dims = 2); dims = 2) isa WeightedArray
+    @test reshape(D, 4) isa WeightedArray && reshape(D, :) isa WeightedArray && reshape(D, (1, 4)) isa WeightedArray
     @test @inferred(var(D)) == ones(Float32, 2, 2)
     @test @inferred(std(D)) == ones(Float32, 2, 2)
     @test TypeUtils.get_precision(D) == Float32

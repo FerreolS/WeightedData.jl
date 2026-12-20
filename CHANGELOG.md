@@ -10,6 +10,11 @@ All notable changes to this project are documented in this file.
 - `using WeightedData` no longer exports the deprecated `value`, `precision` and `likelihood`, so `precision(Float64)` works again in user code.
 - `WeightedArray(x, w)` with a scalar `w` accepts any real `w` (e.g. `WeightedArray([1.0], 1)`), throws on a negative or NaN `w`, and stores the precision as an ordinary array, so `filterbaddata!` works on it.
 - `WeightedValue(1, 0.5)` promotes value and precision instead of throwing `InexactError`.
+- `reshape` and `dropdims` of a `WeightedArray` return a `WeightedArray` for every form of `dims`.
+
+### Changed
+
+- `mean(A, B, ...; dims)` keeps the reduced dimensions with size 1, like `mean(A; dims)`.
 
 ### Removed
 
