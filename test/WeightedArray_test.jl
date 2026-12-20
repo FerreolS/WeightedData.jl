@@ -144,7 +144,7 @@ end
     @test J isa WeightedArray
     @test J == 2.0 ./ A
     @test get_value(J) ≈ [2.0, 1.0]
-    @test get_precision(J) ≈ [1.0 / (0.5 * 4.0), 1.0 / (0.2 * 4.0)] # inv(precision) / 2^2
+    @test get_precision(J) ≈ [0.5 * 1.0^4 / 2.0^2, 0.2 * 2.0^4 / 2.0^2] # precision * value^4 / 2^2
 
     # Test Number * WeightedArray
     K = 3.0 * A
@@ -203,7 +203,7 @@ end
     arr3 = [2.0, 4.0]
     res3 = arr3 ./ A
     @test get_value(res3) == [2.0, 2.0]
-    @test get_precision(res3) ≈ [0.5, 0.3125]
+    @test get_precision(res3) ≈ [0.5 * 1.0^4 / 2.0^2, 0.2 * 2.0^4 / 4.0^2] # precision * value^4 / arr^2
 
     # Array * WeightedArray
     arr4 = [2.0, 4.0]

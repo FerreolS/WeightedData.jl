@@ -286,9 +286,9 @@ Broadcast.broadcasted(::typeof(-), A::Union{T, AbstractArray{T}}, B::WeightedArr
 Base.:/((; value, precision)::WeightedArray, B::Number) = WeightedArray(value ./ B, B^2 .* precision)
 Broadcast.broadcasted(::typeof(/), A::WeightedArray, B::Number) = A / B
 Broadcast.broadcasted(::typeof(/), (; value, precision)::WeightedArray, B::AbstractArray{<:Real}) = WeightedArray(value ./ B, B .^ 2 .* precision)
-Base.:/(A::Number, (; value, precision)::WeightedArray) = WeightedArray(A ./ value, inv.(precision) ./ A .^ 2)
+Base.:/(A::Number, (; value, precision)::WeightedArray) = WeightedArray(A ./ value, precision .* value .^ 4 ./ A .^ 2)
 Broadcast.broadcasted(::typeof(/), A::Number, B::WeightedArray) = A / B
-Broadcast.broadcasted(::typeof(/), A::AbstractArray{<:Real}, (; value, precision)::WeightedArray) = WeightedArray(A ./ value, inv.(precision) ./ A .^ 2)
+Broadcast.broadcasted(::typeof(/), A::AbstractArray{<:Real}, (; value, precision)::WeightedArray) = WeightedArray(A ./ value, precision .* value .^ 4 ./ A .^ 2)
 
 Base.:*(B::Number, (; value, precision)::WeightedArray) = WeightedArray(value .* B, precision ./ B .^ 2)
 Broadcast.broadcasted(::typeof(*), B::Number, A::WeightedArray) = B * A
