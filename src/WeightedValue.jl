@@ -34,7 +34,7 @@ struct WeightedValue{T <: Real} <: Number
     end
 end
 
-WeightedValue(value::T, precision::Number) where {T <: Real} = WeightedValue(value, T(precision))
+WeightedValue(value::Real, precision::Real) = WeightedValue(promote(value, precision)...)
 WeightedValue{T}(value::Number, precision::Number) where {T} = WeightedValue(T(value), T(precision))
 WeightedValue(::Missing, _x) = WeightedValue(0, 0)
 WeightedValue(::Missing) = WeightedValue(0, 0)

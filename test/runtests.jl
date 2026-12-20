@@ -51,6 +51,7 @@ import WeightedData: L2Loss
         # var(a/x) = a² var(x) / x⁴  =>  precision = p x⁴ / a²
         @test 2.0 / A == WeightedValue(2.0, 0.125)
         @test get_precision(2.0 / WeightedValue(2.0, 4.0)) ≈ 16.0
+        @test WeightedValue(1, 0.5) === WeightedValue(1.0, 0.5)
         @test_throws ArgumentError WeightedValue(1.0, 0.5) / WeightedValue(2.0, 1.5)
 
         # Test for Base.one
